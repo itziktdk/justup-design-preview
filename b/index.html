@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10283e">
+  <meta name="robots" content="noindex,nofollow">
+  <title>JustUp.ai — המקום של העוזר שלך · הדגמה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">דלג לאזור ההגדרה</a>
+  <div class="demo-banner"><span class="demo-dot" aria-hidden="true"></span><strong>מרחב הדגמה בלבד</strong><span>אין חיבור אמיתי, הקמת שרת או תשלום.</span></div>
+  <header class="brand-header">
+    <a class="brand" href="../index.html" aria-label="JustUp.ai — בחירת עיצוב"><img src="../assets/logo-wordmark.png" width="912" height="224" alt="JustUp.ai"></a>
+    <span class="header-caption">עזרה אישית. מקום משלך.</span>
+    <nav aria-label="ניווט בין עיצובים"><a href="../index.html">כל הכיוונים <span aria-hidden="true">↗</span></a><a href="../a/index.html">כיוון א׳</a><span class="direction-label">ב׳ / שולחן השיגור</span></nav>
+  </header>
+  <main class="stage">
+    <section class="intro" aria-labelledby="main-heading">
+      <div class="intro-copy"><p class="eyebrow"><span aria-hidden="true">↗</span> מכאן מתחיל משהו אישי</p><h1 id="main-heading">מקום קטן.<br><span>עזרה גדולה.</span></h1><p class="intro-description">העוזר שלך, בדרך שלך. בוחרים שם, נותנים אופי,<br class="desktop-break"> ומדמיינים איך תיראה השיחה הראשונה.</p></div>
+      <div class="launch-map" aria-hidden="true"><svg viewBox="0 0 420 190"><path class="map-line" d="M20 151H140C290 151 168 23 315 23H392"/><path class="map-line faint" d="M18 175H130C324 175 184 47 340 47H395"/><circle cx="140" cy="151" r="6"/><circle cx="315" cy="23" r="6"/><path class="arrow" d="m383 14 10 9-10 9"/><path class="map-cross" d="M63 42v16m-8-8h16M347 134v16m-8-8h16"/></svg><span class="map-label label-start">רעיון קטן</span><span class="map-label label-end">יומיום קל יותר</span></div>
+    </section>
+    <div class="workspace-layout">
+      <section id="workspace" class="workspace" aria-label="הגדרת עוזר אישי">
+        <div class="workspace-top"><span><i aria-hidden="true"></i> סביבת ההיכרות שלך</span><span class="draft-label">טיוטה זמנית · לא נשמרת</span></div>
+        <ol class="steps" aria-label="שלבי ההדגמה">
+          <li aria-current="step"><span class="step-number">01</span><span>אופי</span></li>
+          <li><span class="step-number">02</span><span>ערוץ</span></li>
+          <li><span class="step-number">03</span><span>קישור</span></li>
+          <li><span class="step-number">04</span><span>מתחילים</span></li>
+        </ol>
+        <div class="work-body">
+          <section class="step-view" data-step="1" aria-labelledby="step-heading-1">
+            <div class="section-label">01 / נעים להכיר</div>
+            <h2 id="step-heading-1" tabindex="-1">קצת ממך.<br>הרבה מהעוזר שלך.</h2>
+            <p class="step-description">אין צורך להבין בשרתים. נתחיל בדברים האישיים.</p>
+            <form id="identity-form">
+              <label class="field-label" for="assistant-name">איך נקרא לעוזר?</label>
+              <div class="name-field"><input id="assistant-name" name="assistant-name" value="נובה" maxlength="24" autocomplete="off" aria-describedby="name-hint" required><span aria-hidden="true">✳</span></div>
+              <p class="field-hint" id="name-hint">שם לדוגמה בלבד — אפשר לשנות. אין להזין פרטים אישיים.</p>
+              <fieldset class="tone-field"><legend>ואיך נשמעת שיחה טובה?</legend><div class="tone-options">
+                <label class="tone-option"><input type="radio" name="tone" value="warm" checked><span><b>חם וחברותי</b><small>כמו לדבר עם חבר</small></span><i aria-hidden="true"></i></label>
+                <label class="tone-option"><input type="radio" name="tone" value="direct"><span><b>קצר ולעניין</b><small>פחות מילים, יותר תכל׳ס</small></span><i aria-hidden="true"></i></label>
+                <label class="tone-option"><input type="radio" name="tone" value="curious"><span><b>סקרן ויצירתי</b><small>תמיד עוד זווית למחשבה</small></span><i aria-hidden="true"></i></label>
+              </div></fieldset>
+              <div class="work-actions"><button class="primary" type="submit">נבחר איפה לדבר <span aria-hidden="true">←</span></button><span class="action-note">בקצב שלך. בלי התחייבות.</span></div>
+            </form>
+          </section>
+          <section class="step-view" data-step="2" aria-labelledby="step-heading-2" hidden>
+            <div class="section-label">02 / שיחה במקום מוכר</div><h2 id="step-heading-2" tabindex="-1">איפה נפגשים?</h2><p class="step-description">לא עוד אפליקציה ללמוד. בחרו ערוץ להדגמה.</p>
+            <form id="channel-form"><fieldset class="channel-field"><legend class="sr-only">ערוץ השיחה</legend><div class="channel-options">
+              <label class="channel-option"><input type="radio" name="channel" value="whatsapp" checked><span class="channel-icon" aria-hidden="true">W</span><span><b lang="en" dir="ltr">WhatsApp</b><small>שיחה אישית, במקום שכבר מכירים</small></span><i aria-hidden="true"></i></label>
+              <label class="channel-option"><input type="radio" name="channel" value="telegram"><span class="channel-icon telegram" aria-hidden="true">↗</span><span><b lang="en" dir="ltr">Telegram</b><small>דרך בוט ייעודי לעוזר שלך</small></span><i aria-hidden="true"></i></label>
+            </div></fieldset><aside class="plain-note"><span aria-hidden="true">ⓘ</span><p>הבחירה משנה רק את מסך ההדגמה הבא. לא נפתח חשבון ולא נשלח דבר.</p></aside><div class="work-actions"><button class="primary" type="submit">כך נראה הקישור <span aria-hidden="true">←</span></button><button class="text-button" type="button" data-back="1">חזרה לאופי</button></div></form>
+          </section>
+          <section class="step-view" data-step="3" aria-labelledby="step-heading-3" hidden>
+            <div class="section-label">03 / רגע לפני השיחה</div><h2 id="step-heading-3" tabindex="-1">מכירים את הקישור.</h2>
+            <div id="whatsapp-link">
+              <p class="step-description">כך עשוי להיראות שלב קישור WhatsApp. כאן הכול מדומה.</p>
+              <fieldset class="device-field"><legend>מאיזה מסך צופים בהדגמה?</legend><div class="device-options"><label><input type="radio" name="device" value="desktop" checked><span>מחשב / מסך נוסף</span></label><label><input type="radio" name="device" value="phone"><span>אותו טלפון</span></label></div></fieldset>
+              <div class="pairing-area"><div class="pairing-art" id="pairing-art" role="img" aria-label="איור קישור להדגמה בלבד, אינו קוד QR ואינו ניתן לסריקה"><div class="pairing-orbit" aria-hidden="true"></div><span class="pair-symbol" aria-hidden="true">↗</span><strong>לא קוד לסריקה</strong><small>איור הדגמה בלבד</small></div><div class="pairing-copy"><span class="status-pill" id="pair-status">תצוגת קישור מדומה</span><h3 id="device-heading">טלפון ביד, מסך מולך.</h3><p id="device-instructions">בחיבור אמיתי, מציגים קוד במסך נוסף וסורקים מתוך WhatsApp בטלפון: הגדרות ← מכשירים מקושרים ← קישור מכשיר. האיור כאן לא ניתן לסריקה.</p><div class="pair-tools"><button type="button" class="text-button" id="expire-code">הדמיית קוד שפג תוקפו</button><button type="button" class="text-button" id="refresh-code" hidden>רענון ההדגמה ↻</button></div></div></div>
+            </div>
+            <div id="telegram-link" hidden><p class="step-description">ב־Telegram, לעוזר יש בוט משלו.</p><div class="telegram-guide"><span class="channel-icon telegram" aria-hidden="true">↗</span><h3>היכרות עם BotFather</h3><p>בחיבור אמיתי יוצרים בוט דרך החשבון הרשמי <bdi>@BotFather</bdi> ב־Telegram, באמצעות הפקודה <bdi>/newbot</bdi>. הוא מנפיק מפתח גישה סודי (token) לחיבור הבוט לשירות.</p><p><strong>בהדגמה הזאת אין צורך לעשות זאת.</strong> אין כאן שדה למפתח, ואין לשלוח או להדביק אותו. לא נוצר בוט אמיתי.</p></div></div>
+            <div class="work-actions"><button class="primary" type="button" id="simulate-connect">הדמיית חיבור בלבד <span aria-hidden="true">←</span></button><button class="text-button" type="button" data-back="2">חזרה לבחירת ערוץ</button></div><p class="field-hint">הלחיצה מציגה מצב הצלחה לדוגמה — לא מקשרת מכשיר או חשבון.</p>
+          </section>
+          <section class="step-view" data-step="4" aria-labelledby="step-heading-4" hidden>
+            <div class="section-label">04 / יש לנו התחלה</div><div class="ready-mark" aria-hidden="true">✓</div><h2 id="step-heading-4" tabindex="-1">נעים להכיר,<br><span id="ready-name">נובה</span>.</h2><p class="step-description">כך יכולה להרגיש ההתחלה. ההדמיה הושלמה —<br>לא הוקם עוזר ולא חובר חשבון.</p><div class="ready-summary"><span>השם שבחרת <strong id="summary-name">נובה</strong></span><span>סגנון השיחה <strong id="summary-tone">חם וחברותי</strong></span><span>הערוץ לדוגמה <strong id="summary-channel" dir="ltr">WhatsApp</strong></span></div><p class="field-label">מה אפשר לומר בשיחה הראשונה?</p><div class="starter-options"><button type="button" data-prompt="day">נעשה סדר ביום שלי</button><button type="button" data-prompt="idea">נחשוב על רעיון ביחד</button></div><p class="field-hint">בחירה תציג תגובה כתובה מראש בתצוגת השיחה.</p><div class="work-actions"><button type="button" class="primary" id="restart">לנסות אופי אחר <span aria-hidden="true">↻</span></button><a class="text-button" href="../index.html">חזרה לכל הכיוונים</a></div>
+          </section>
+        </div>
+        <div class="workspace-bottom"><span aria-hidden="true">◇</span><p>הרעיון מאחורי JustUp: ‏OpenClaw אישי על Azure מנוהל.<br><span>אתם מדברים עם העוזר. התשתית נשארת מאחורי הקלעים.</span></p></div>
+      </section>
+      <div class="preview-column"><button class="preview-toggle" type="button" id="preview-toggle" aria-expanded="false" aria-controls="assistant-preview">הצגת תצוגת השיחה <span aria-hidden="true">＋</span></button>
+        <aside class="assistant-preview" id="assistant-preview" aria-label="כרטיס העוזר ותצוגת שיחה לדוגמה">
+          <div class="passport-top"><span>העוזר שלך / מבט ראשון</span><span aria-hidden="true">↗</span></div><div class="passport-identity"><div class="assistant-monogram" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M20 48 54 20 46 57 36 43Z"/><path d="m36 43 18-23"/><circle cx="21" cy="23" r="3"/></svg></div><div><h2 id="preview-name">נובה</h2><p><span class="small-dot" aria-hidden="true"></span><span id="preview-state">אופי בהתהוות</span></p></div><span class="passport-star" aria-hidden="true">✳</span></div>
+          <dl class="passport-details"><div><dt>אופי</dt><dd id="preview-tone">חם וחברותי</dd></div><div><dt>נפגשים ב־</dt><dd id="preview-channel">עוד רגע בוחרים</dd></div></dl>
+          <div class="conversation"><div class="conversation-label"><span>טעימה מהשיחה</span><span>תסריט לדוגמה</span></div><div class="message user-message" id="preview-question">יש לי יום עמוס. מאיפה מתחילים?</div><div class="message assistant-message"><span class="speaker" id="speaker-name">נובה</span><p id="preview-reply">היי, אני נובה. בואו ניקח רגע לנשום. מה הדבר האחד שהכי חשוב לך להספיק היום?</p><span class="message-meta">תגובה כתובה מראש · לא AI פעיל</span></div><div class="composer-preview" aria-hidden="true"><span>כאן תתחיל השיחה שלכם…</span><span>↑</span></div></div>
+          <div class="passport-footer"><span aria-hidden="true">⌁</span> האופי משתנה איתך. נסו סגנון אחר.</div>
+        </aside><p class="preview-caption"><span aria-hidden="true">↳</span> הבחירות שלך, כבר בשיחה הראשונה.</p>
+      </div>
+    </div>
+    <footer class="stage-footer"><span>פחות להתעסק. יותר להספיק.</span><span>JustUp.ai <span aria-hidden="true">/</span> כיוון ב׳ · הדגמה אינטראקטיבית</span></footer>
+  </main>
+  <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript><p class="noscript">להפעלת ההדגמה יש לאפשר JavaScript. שום חשבון לא מחובר דרך עמוד זה.</p></noscript>
+</body>
+</html>
