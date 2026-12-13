@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react'
 import { boot } from '../boot'
 import { Mascot, Wordmark } from '../brand'
 import { go, type Route } from '../route'
@@ -12,6 +12,13 @@ export function Onboarding({ route }: { route: Route }) {
   if (route.name === 'provision') return <Provision />
   return <Welcome />
 }
+
+const FEATURES = [
+  { icon: 'chat' as const, title: 'עוזר אישי', body: 'כמה עוזרים, לכל אחד שיחה, שם ואופי. אתם מדברים. את השרת לא רואים.' },
+  { icon: 'building' as const, title: 'סוכן לעסק', body: 'הלקוחות כותבים לסוכן. אתם רואים שיחות, לידים וגבולות במקום אחד.' },
+  { icon: 'link' as const, title: 'ערוצים', body: 'Telegram דרך בוט שלכם ב־BotFather. WhatsApp מסומן בכנות: בקרוב.' },
+  { icon: 'shield' as const, title: 'שקט ובידוד', body: 'OpenClaw רץ בסביבה שלכם. JustUp מנהלת. אין חשבון ענן שצריך לפתוח.' },
+]
 
 function Welcome() {
   const { state, dispatch } = useStore()
@@ -30,103 +37,146 @@ function Welcome() {
   }
 
   return (
-    <section className="stage welcome" id="main">
-      <div className="aurora" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
-      <div className="welcome-grid">
-        <div className="welcome-copy">
-          <Wordmark height={34} />
-          <p className="eyebrow">אישי ועסק, באותו מקום</p>
-          {ready ? (
-            <h1 className="display">
-              שלום, {state.user?.firstName}.
-              <span>העוזר מחכה בשיחה.</span>
-            </h1>
-          ) : (
-            <h1 className="display">
-              העוזר כבר כאן.
-              <span>נשאר רק לדבר.</span>
-            </h1>
-          )}
-          <p className="lead">
-            <bdi>JustUp</bdi> מפעילה עוזר אישי על <bdi>OpenClaw</bdi> וגם סוכן שמדבר עם הלקוחות של העסק. בלי שרת, בלי התקנה, ובלי ללמוד מערכת חדשה.
-          </p>
-          <div className="stage-actions">
-            {ready ? (
-              <button type="button" className="btn primary" onClick={() => go('/chat')}>
-                חזרה לשיחה
-                <Icon name="arrowUp" size={18} />
-              </button>
-            ) : (
-              <button type="button" className="btn primary" onClick={() => go('/signup')}>
-                מתחילים לדבר
-                <Icon name="arrowUp" size={18} />
-              </button>
-            )}
-            <button
-              type="button"
-              className="btn text"
-              onClick={() => {
-                dispatch({ type: 'enter-demo' })
-                go('/chat')
-              }}
-            >
-              כניסה לחשבון לדוגמה
-            </button>
-          </div>
-          <p className="micro">הדגמה בלבד. לא נשלח דבר, ואין חיוב.</p>
-        </div>
-        <div className="welcome-hero" ref={hero} onPointerMove={onPointer} onPointerLeave={() => setTilt({ x: 0, y: 0 })}>
-          <div className="orb" style={{ transform: `translate(${tilt.x * 18}px, ${tilt.y * 14}px)` }} aria-hidden="true" />
-          <div className="hero-mascot" style={{ transform: `rotateX(${tilt.y * -8}deg) rotateY(${tilt.x * 10}deg)` }}>
+    <section className="stage cinema" id="main">
+      <div className="mesh" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
+      <div className="cinema-hero">
+        <Wordmark height={32} />
+        <div className="orb-stage" ref={hero} onPointerMove={onPointer} onPointerLeave={() => setTilt({ x: 0, y: 0 })}>
+          <div className="orb-glow" style={{ transform: `translate(${tilt.x * 10}px, ${tilt.y * 8}px)` }} />
+          <div className="hero-mascot" style={{ transform: `translate(${tilt.x * 8}px, ${tilt.y * 6}px)` }}>
             <Mascot className="mascot float" />
           </div>
-          <LiveChat />
+          <div className="orb-reflect" aria-hidden="true" />
         </div>
+        <p className="eyebrow">אישי ועסק. מקום אחד.</p>
+        <h1 className="display cinema-title">
+          {ready ? (
+            <>
+              שלום, {state.user?.firstName}.
+              <span>העוזר מחכה.</span>
+            </>
+          ) : (
+            <>
+              העוזר כבר כאן.
+              <span>נשאר רק לדבר.</span>
+            </>
+          )}
+        </h1>
+        <p className="lead cinema-lead">
+          <bdi>JustUp</bdi> מפעילה עוזר אישי על <bdi>OpenClaw</bdi> וגם סוכן שמדבר עם הלקוחות של העסק.
+        </p>
+        <div className="stage-actions cinema-actions">
+          {ready ? (
+            <button type="button" className="btn primary" onClick={() => go('/chat')}>
+              חזרה לשיחה
+            </button>
+          ) : (
+            <button type="button" className="btn primary" onClick={() => go('/signup')}>
+              מתחילים לדבר
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() => {
+              dispatch({ type: 'enter-demo' })
+              go('/chat')
+            }}
+          >
+            חשבון לדוגמה
+          </button>
+        </div>
+        <DeviceMock />
+        <p className="micro">הדגמה בלבד. לא נשלח דבר, ואין חיוב.</p>
+      </div>
+      <div className="feature-grid">
+        {FEATURES.map((feature) => (
+          <Reveal key={feature.title}>
+            <article className="feature">
+              <Icon name={feature.icon} size={22} />
+              <h2>{feature.title}</h2>
+              <p>{feature.body}</p>
+            </article>
+          </Reveal>
+        ))}
       </div>
     </section>
   )
 }
 
-function LiveChat() {
-  const script = [
-    { role: 'user' as const, text: 'יש לי יום עמוס. מאיפה מתחילים?' },
-    { role: 'assistant' as const, text: 'מדבר אחד. מה הכי חשוב שיקרה היום?' },
-  ]
-  const [step, setStep] = useState(0)
-  const [shown, setShown] = useState('')
-  const line = script[step % script.length]
-
+function Reveal({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [shown, setShown] = useState(false)
   useEffect(() => {
-    if (document.documentElement.dataset.motion === 'reduce') {
-      setShown(line.text)
-      const timer = window.setTimeout(() => {
-        setStep((value) => value + 1)
-        setShown('')
-      }, 2200)
-      return () => window.clearTimeout(timer)
-    }
-    let index = 0
-    setShown('')
-    const timer = window.setInterval(() => {
-      index += 1
-      setShown(line.text.slice(0, index))
-      if (index >= line.text.length) {
-        window.clearInterval(timer)
-        window.setTimeout(() => setStep((value) => value + 1), 1400)
-      }
-    }, 42)
-    return () => window.clearInterval(timer)
-  }, [step, line.text])
-
+    const node = ref.current
+    if (!node) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) setShown(true)
+    }, { threshold: 0.3 })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
   return (
-    <div className="live-chat" aria-hidden="true">
-      <p className={line.role}>{shown}</p>
+    <div ref={ref} className={shown ? 'reveal in' : 'reveal'}>
+      {children}
     </div>
   )
+}
+
+function DeviceMock() {
+  const user = 'יש לי יום עמוס. מאיפה מתחילים?'
+  const reply = 'מדבר אחד. מה הכי חשוב שיקרה היום?'
+  const [userText, setUserText] = useState('')
+  const [replyText, setReplyText] = useState('')
+
+  useEffect(() => {
+    let stop = false
+    const reduce = document.documentElement.dataset.motion === 'reduce'
+    async function run() {
+      while (!stop) {
+        setUserText('')
+        setReplyText('')
+        if (reduce) {
+          setUserText(user)
+          setReplyText(reply)
+          await wait(2400)
+          continue
+        }
+        for (let i = 1; i <= user.length; i += 1) {
+          if (stop) return
+          setUserText(user.slice(0, i))
+          await wait(28)
+        }
+        await wait(400)
+        for (let i = 1; i <= reply.length; i += 1) {
+          if (stop) return
+          setReplyText(reply.slice(0, i))
+          await wait(32)
+        }
+        await wait(1800)
+      }
+    }
+    void run()
+    return () => {
+      stop = true
+    }
+  }, [])
+
+  return (
+    <div className="device" aria-hidden="true">
+      <div className="device-bar">
+        <span />
+        <bdi>JustUp</bdi>
+      </div>
+      <p className="device-user">{userText}</p>
+      <p className="device-reply">{replyText}</p>
+    </div>
+  )
+}
+
+function wait(ms: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms))
 }
 
 function Signup() {

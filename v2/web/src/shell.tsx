@@ -160,38 +160,94 @@ function Tab({ href, icon, label, current }: { href: string; icon: IconName; lab
 
 function Directory() {
   const { state, dispatch } = useStore()
+  const telegram = state.telegram.status === 'connected'
   return (
     <section className="page directory" id="main">
       <header className="page-head">
         <h1>העוזרים</h1>
       </header>
-      <ul className="assistant-list plain">
+      <div className="carousel" aria-label="מבט מהיר">
         {state.assistants.map((assistant) => (
-          <li key={assistant.id}>
-            <button
-              type="button"
-              className="assistant-row"
-              onClick={() => {
-                dispatch({ type: 'active', id: assistant.id })
-                go('/chat')
-              }}
-            >
-              <Avatar palette={assistant.palette} status={assistant.status} label="" size={48} />
-              <span>
-                <strong>
-                  {assistant.name}
-                  {assistant.kind === 'business' ? <em>עסק</em> : null}
-                </strong>
-                <small>{assistant.status === 'sleeping' ? 'ישן' : assistant.subtitle}</small>
-              </span>
-            </button>
-          </li>
+          <button
+            key={assistant.id}
+            type="button"
+            className={assistant.status === 'sleeping' ? 'hero-card dim' : 'hero-card'}
+            onClick={() => {
+              dispatch({ type: 'active', id: assistant.id })
+              go('/chat')
+            }}
+          >
+            <Avatar palette={assistant.palette} status={assistant.status} label="" size={64} />
+            <strong>{assistant.name}</strong>
+            <small>{assistant.status === 'sleeping' ? 'ישן' : assistant.subtitle}</small>
+          </button>
         ))}
+        <button type="button" className="hero-card add" onClick={() => go('/new')}>
+          <span className="add-mark">
+            <Icon name="plus" size={22} />
+          </span>
+          <strong>עוזר חדש</strong>
+          <small>שם, דמות, תצוגה חיה</small>
+        </button>
+      </div>
+      <ul className="rich-list">
+        {state.assistants.map((assistant) => {
+          const last = [...state.messages].reverse().find((message) => message.assistantId === assistant.id)
+          const raw = last ? last.text.replace(/\s+/g, ' ').trim() : ''
+          const cut = raw.length > 64 ? raw.slice(0, raw.lastIndexOf(' ', 64) > 20 ? raw.lastIndexOf(' ', 64) : 64) : raw
+          const preview = raw ? (raw.length > 64 ? `${cut}…` : raw) : 'עוד אין כאן שיחה'
+          return (
+            <li key={assistant.id}>
+              <button
+                type="button"
+                className={assistant.status === 'sleeping' ? 'rich-card dim' : 'rich-card'}
+                onClick={() => {
+                  dispatch({ type: 'active', id: assistant.id })
+                  go('/chat')
+                }}
+              >
+                <span className={`aura face-${assistant.palette}`} aria-hidden="true" />
+                <Avatar palette={assistant.palette} status={assistant.status} label="" size={52} />
+                <span className="rich-copy">
+                  <strong>
+                    {assistant.name}
+                    {assistant.kind === 'business' ? <em>עסק</em> : null}
+                  </strong>
+                  <small>{preview}</small>
+                  <Spark seed={assistant.id} />
+                  <span className="badges">
+                    <bdi>JustUp</bdi>
+                    {telegram && assistant.kind === 'personal' ? <bdi>Telegram</bdi> : null}
+                  </span>
+                </span>
+              </button>
+            </li>
+          )
+        })}
       </ul>
-      <button type="button" className="btn primary" onClick={() => go('/new')}>
-        <Icon name="plus" size={16} />
-        עוזר חדש
+      <button type="button" className="rich-add" onClick={() => go('/new')}>
+        <span className="add-mark">
+          <Icon name="plus" size={20} />
+        </span>
+        <span>
+          <strong>עוזר חדש</strong>
+          <small>בוחרים שם, דמות וצבע, ורואים שיחה לדוגמה לפני שמתחילים.</small>
+        </span>
       </button>
     </section>
+  )
+}
+
+function Spark({ seed }: { seed: string }) {
+  const points = [5, 8, 6, 11, 9, 13, 10]
+    .map((value, index) => {
+      const bump = seed.charCodeAt(index % seed.length) % 4
+      return `${index * 12},${18 - ((value + bump) % 14)}`
+    })
+    .join(' ')
+  return (
+    <svg className="sparkline" viewBox="0 0 72 20" aria-hidden="true">
+      <polyline points={points} />
+    </svg>
   )
 }

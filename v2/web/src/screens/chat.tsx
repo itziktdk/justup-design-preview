@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { greeting, PROMPTS, replyFor, SAMPLE_NOTE, TONES, uid } from '../data'
+import { greeting, paletteOf, PROMPTS, replyFor, SAMPLE_NOTE, TONES, uid } from '../data'
 import { Icon } from '../icons'
 import { Markdown } from '../markdown'
 import { capped, useStore } from '../store'
@@ -211,7 +211,7 @@ export function Chat() {
   return (
     <section className="chat" id="main" aria-label={`שיחה עם ${assistant.name}`}>
       <h1 className="sr">שיחה עם {assistant.name}</h1>
-      <header className="chat-head">
+      <header className="chat-head" style={{ ['--glow' as string]: paletteOf(assistant.palette).a }}>
         <div className="chat-id">
           <Avatar palette={assistant.palette} status={assistant.status} label={assistant.name} />
           <div>
@@ -341,15 +341,26 @@ export function Chat() {
         }}
       >
         <div className="thread">
+          {messages.length ? <p className="day">היום</p> : null}
           {messages.map((message) => (
             <article key={message.id} className={cx('msg', message.role)}>
               {message.role === 'assistant' ? <Avatar palette={assistant.palette} status="active" size={32} label="" /> : null}
-              <div>
+              <div className={message.role === 'assistant' ? 'assist-body' : 'user-wrap'}>
                 {message.attachment?.kind === 'image' && message.attachment.url ? (
                   <img className="shot" src={message.attachment.url} alt={message.attachment.name} />
                 ) : null}
                 {message.attachment?.kind === 'file' ? <div className="file-chip">{message.attachment.name}</div> : null}
-                {message.role === 'user' ? <p className="user-text">{message.text}</p> : <Markdown text={message.text} />}
+                {message.role === 'user' ? (
+                  <>
+                    <p className="user-text">{message.text}</p>
+                    <span className="receipt">
+                      <Icon name="check" size={12} />
+                      נקרא
+                    </span>
+                  </>
+                ) : (
+                  <Markdown text={message.text} />
+                )}
                 {message.card ? (
                   <aside className="draft-card">
                     <span>{message.card.meta}</span>
@@ -429,6 +440,15 @@ export function Chat() {
           ) : null}
         </div>
       </div>
+      {messages.some((message) => message.role === 'user') ? (
+        <div className="quick">
+          {PROMPTS.map((prompt) => (
+            <button key={prompt.id} type="button" disabled={streaming || thinking || blocked} onClick={() => void send(prompt.text)}>
+              {prompt.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <form
         className="composer"
         onSubmit={(event) => {
