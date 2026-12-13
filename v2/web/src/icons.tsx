@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import {
+  AppWindow,
   ArrowUp,
   BookOpen,
   Building2,
@@ -22,6 +23,7 @@ import {
   RefreshCw,
   Search,
   Shield,
+  Smartphone,
   SlidersHorizontal,
   Sparkles,
   Square,
@@ -64,6 +66,8 @@ export type IconName =
   | 'building'
   | 'back'
   | 'mic'
+  | 'phone'
+  | 'widget'
 
 const ICONS: Record<IconName, LucideIcon> = {
   chat: MessageCircle,
@@ -97,6 +101,8 @@ const ICONS: Record<IconName, LucideIcon> = {
   building: Building2,
   back: ChevronRight,
   mic: Mic,
+  phone: Smartphone,
+  widget: AppWindow,
 }
 
 export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {

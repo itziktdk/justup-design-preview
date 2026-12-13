@@ -40,65 +40,39 @@ export function Avatar({
 }
 
 function FaceMark({ palette, sleeping }: { palette: PaletteId; sleeping: boolean }) {
-  if (sleeping) {
-    return (
-      <g fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round">
-        <path d="M12 18h6M22 18h6" />
-        <path d="M16 25c1.4 1 6.6 1 8 0" opacity="0.85" />
+  const eyes = sleeping ? (
+    <path d="M13.5 18.2h4.2M22.3 18.2h4.2" />
+  ) : (
+    <path d="M13 17.2c.9 1.5 2 2.2 3.1 2.2s2.2-.7 3.1-2.2M21 17.2c.9 1.5 2 2.2 3.1 2.2s2.2-.7 3.1-2.2" />
+  )
+  const mouth = <path d="M16 25.2c1.3 1.2 6.7 1.2 8 0" opacity={sleeping ? 0.7 : 1} />
+  const mark =
+    palette === 'violet' ? (
+      <path d="m20 7.2 1.1 2.2 2.2 1.1-2.2 1.1L20 14l-1.1-2.4-2.2-1.1 2.2-1.1z" fill="#fff" stroke="none" />
+    ) : palette === 'teal' ? (
+      <path d="M15.2 25.6h9.6" />
+    ) : palette === 'amber' ? (
+      <g fill="#fff" stroke="none" opacity="0.45">
+        <circle cx="11.2" cy="21" r="1.7" />
+        <circle cx="28.8" cy="21" r="1.7" />
       </g>
-    )
-  }
-  if (palette === 'violet') {
-    return (
-      <g fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round">
-        <path d="M13 16.2 15.4 18.2 13 20.2M27 16.2 24.6 18.2 27 20.2" />
-        <path d="M16 26c1.6 1.5 6.4 1.5 8 0" />
-        <path d="m20 8 1.1 2.4" />
-      </g>
-    )
-  }
-  if (palette === 'teal') {
-    return (
-      <g stroke="#fff" strokeWidth="1.7" strokeLinecap="round" fill="none">
-        <circle cx="15" cy="17" r="1.35" fill="#fff" stroke="none" />
-        <circle cx="25" cy="17" r="1.35" fill="#fff" stroke="none" />
-        <path d="M15.5 25.5h9" />
-      </g>
-    )
-  }
-  if (palette === 'amber') {
-    return (
+    ) : palette === 'rose' ? (
       <g>
-        <circle cx="11.5" cy="21" r="2.1" fill="#fff" opacity="0.4" />
-        <circle cx="28.5" cy="21" r="2.1" fill="#fff" opacity="0.4" />
-        <path d="M13 16c1.1 2.1 2.4 3 3.6 3s2.5-1 3.6-3M23 16c1.1 2.1 2.4 3 3.6 3" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M15 26.2c2 1.7 8 1.7 10 0" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" />
+        <circle cx="15.2" cy="17.4" r="2.5" />
+        <circle cx="24.8" cy="17.4" r="2.5" />
+        <path d="M17.6 17.4h4.8" />
       </g>
+    ) : palette === 'ink' ? (
+      <path d="M12 15.2h16" />
+    ) : (
+      <path d="M20 8.2v2.6" />
     )
-  }
-  if (palette === 'rose') {
-    return (
-      <g fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round">
-        <circle cx="15" cy="17.2" r="2.5" />
-        <circle cx="25" cy="17.2" r="2.5" />
-        <path d="M17.5 17.2h5" />
-        <path d="M16 26c1.5 1.2 6.5 1.2 8 0" />
-      </g>
-    )
-  }
-  if (palette === 'ink') {
-    return (
-      <g fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round">
-        <path d="M11 16.5h8M21 16.5h8" />
-        <path d="M14 25.5h12" />
-        <path d="M20 8.5v3.2" />
-      </g>
-    )
-  }
   return (
-    <g fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round">
-      <path d="M12 17c1.2 2 2.6 3 4 3s2.8-1 4-3M22 17c1.2 2 2.6 3 4 3s2.8-1 4-3" />
-      <path d="M16 25c1.6 1.4 6.4 1.4 8 0" />
+    <g fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="20" cy="21" r="11" fill="rgba(255,255,255,.14)" stroke="none" />
+      {eyes}
+      {mouth}
+      {mark}
     </g>
   )
 }

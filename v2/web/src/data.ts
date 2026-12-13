@@ -470,13 +470,25 @@ export function demoState(): State {
         id: 'm7',
         assistantId: 'maya',
         role: 'user',
-        text: 'מה OpenClaw עושה כאן, במשפט?',
+        text: 'אפשר להסביר לי את זה לאט?',
       },
       {
         id: 'm8',
         assistantId: 'maya',
         role: 'assistant',
-        text: 'OpenClaw הוא המנוע שעליו העוזר רץ: שיחה, כלים וזיכרון.\nJustUp מפעילה אותו, במקום מבודד, כדי שלא תצטרכו לגעת בשרת.',
+        text: 'בטח. נתחיל ממשפט אחד, ואז נראה אם צריך עוד.',
+      },
+      {
+        id: 'm9',
+        assistantId: 'or',
+        role: 'user',
+        text: 'כמה עולה חבילת מיתוג?',
+      },
+      {
+        id: 'm10',
+        assistantId: 'or',
+        role: 'assistant',
+        text: 'כדי לא לזרוק מספר, ספרו בקצרה מה צריך ואחזור עם טווח.',
       },
     ],
   })

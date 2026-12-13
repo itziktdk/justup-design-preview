@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Business, BusinessNav } from './screens/business'
 import { Billing } from './screens/billing'
 import { Channels } from './screens/channels'
@@ -11,21 +10,8 @@ import { go, type Route } from './route'
 import { useStore } from './store'
 import { Avatar, cx } from './ui'
 
-function useDesktop() {
-  const query = '(min-width: 960px)'
-  const [desktop, setDesktop] = useState(() => matchMedia(query).matches)
-  useEffect(() => {
-    const media = matchMedia(query)
-    const onChange = () => setDesktop(media.matches)
-    media.addEventListener('change', onChange)
-    return () => media.removeEventListener('change', onChange)
-  }, [])
-  return desktop
-}
-
 export function Shell({ route }: { route: Route }) {
   const { state, dispatch } = useStore()
-  const desktop = useDesktop()
   const business = route.name === 'business'
   const active = state.assistants.find((item) => item.id === state.activeId)
   const dark =
@@ -126,8 +112,8 @@ export function Shell({ route }: { route: Route }) {
         {route.name === 'billing' ? <Billing /> : null}
         {route.name === 'settings' ? <Settings /> : null}
         {route.name === 'more' ? <More /> : null}
-        {route.name === 'assistants' && !desktop ? <Directory /> : null}
-        {(route.name === 'chat' || (route.name === 'assistants' && desktop)) && <Chat key={state.activeId ?? 'none'} />}
+        {route.name === 'assistants' ? <Directory /> : null}
+        {route.name === 'chat' ? <Chat key={state.activeId ?? 'none'} /> : null}
       </div>
       <nav className="tabbar" aria-label="ניווט תחתון">
         <Tab href="/chat" icon="chat" label="שיחה" current={route.name === 'chat'} />
@@ -158,67 +144,75 @@ function Tab({ href, icon, label, current }: { href: string; icon: IconName; lab
   )
 }
 
+const CHANNELS: Record<string, { icon: 'phone' | 'link' | 'widget'; label: string }[]> = {
+  noam: [
+    { icon: 'phone', label: 'אפליקציה' },
+    { icon: 'link', label: 'Telegram' },
+  ],
+  maya: [{ icon: 'phone', label: 'אפליקציה' }],
+  or: [
+    { icon: 'link', label: 'Telegram' },
+    { icon: 'widget', label: 'אתר' },
+  ],
+}
+
+function channelsFor(id: string, kind: string) {
+  if (CHANNELS[id]) return CHANNELS[id]
+  if (id.startsWith('noam')) return CHANNELS.noam
+  return kind === 'business' ? CHANNELS.or : [{ icon: 'phone' as const, label: 'אפליקציה' }]
+}
+
+function previewOf(text: string) {
+  const raw = text.replace(/\s+/g, ' ').trim()
+  if (raw.length <= 64) return raw
+  const cutAt = raw.lastIndexOf(' ', 64)
+  return `${raw.slice(0, cutAt > 20 ? cutAt : 64)}…`
+}
+
 function Directory() {
   const { state, dispatch } = useStore()
-  const telegram = state.telegram.status === 'connected'
+  const featured = state.assistants.find((assistant) => assistant.id === state.activeId) ?? state.assistants[0]
+  const open = (id: string) => {
+    dispatch({ type: 'active', id })
+    go('/chat')
+  }
   return (
     <section className="page directory" id="main">
       <header className="page-head">
         <h1>העוזרים</h1>
       </header>
-      <div className="carousel" aria-label="מבט מהיר">
-        {state.assistants.map((assistant) => (
-          <button
-            key={assistant.id}
-            type="button"
-            className={assistant.status === 'sleeping' ? 'hero-card dim' : 'hero-card'}
-            onClick={() => {
-              dispatch({ type: 'active', id: assistant.id })
-              go('/chat')
-            }}
-          >
-            <Avatar palette={assistant.palette} status={assistant.status} label="" size={64} />
-            <strong>{assistant.name}</strong>
-            <small>{assistant.status === 'sleeping' ? 'ישן' : assistant.subtitle}</small>
-          </button>
-        ))}
-        <button type="button" className="hero-card add" onClick={() => go('/new')}>
-          <span className="add-mark">
-            <Icon name="plus" size={22} />
+      {featured ? (
+        <button type="button" className={featured.status === 'sleeping' ? 'featured dim' : 'featured'} onClick={() => open(featured.id)}>
+          <span className={`aura face-${featured.palette}`} aria-hidden="true" />
+          <Avatar palette={featured.palette} status={featured.status} label="" size={84} />
+          <span>
+            <strong>
+              {featured.name}
+              {featured.kind === 'business' ? <em>עסק</em> : null}
+            </strong>
+            <small>{featured.status === 'sleeping' ? 'ישן עכשיו' : 'פעיל עכשיו'}</small>
+            <Badges id={featured.id} kind={featured.kind} />
           </span>
-          <strong>עוזר חדש</strong>
-          <small>שם, דמות, תצוגה חיה</small>
         </button>
-      </div>
+      ) : null}
       <ul className="rich-list">
         {state.assistants.map((assistant) => {
           const last = [...state.messages].reverse().find((message) => message.assistantId === assistant.id)
-          const raw = last ? last.text.replace(/\s+/g, ' ').trim() : ''
-          const cut = raw.length > 64 ? raw.slice(0, raw.lastIndexOf(' ', 64) > 20 ? raw.lastIndexOf(' ', 64) : 64) : raw
-          const preview = raw ? (raw.length > 64 ? `${cut}…` : raw) : 'עוד אין כאן שיחה'
           return (
             <li key={assistant.id}>
-              <button
-                type="button"
-                className={assistant.status === 'sleeping' ? 'rich-card dim' : 'rich-card'}
-                onClick={() => {
-                  dispatch({ type: 'active', id: assistant.id })
-                  go('/chat')
-                }}
-              >
-                <span className={`aura face-${assistant.palette}`} aria-hidden="true" />
-                <Avatar palette={assistant.palette} status={assistant.status} label="" size={52} />
+              <button type="button" className={assistant.status === 'sleeping' ? 'rich-card dim' : 'rich-card'} onClick={() => open(assistant.id)}>
+                <span className="avatar-slot">
+                  <span className={`aura face-${assistant.palette}`} aria-hidden="true" />
+                  <Avatar palette={assistant.palette} status={assistant.status} label="" size={52} />
+                </span>
                 <span className="rich-copy">
                   <strong>
                     {assistant.name}
                     {assistant.kind === 'business' ? <em>עסק</em> : null}
                   </strong>
-                  <small>{preview}</small>
+                  <small>{last ? previewOf(last.text) : 'עוד אין כאן שיחה'}</small>
                   <Spark seed={assistant.id} />
-                  <span className="badges">
-                    <bdi>JustUp</bdi>
-                    {telegram && assistant.kind === 'personal' ? <bdi>Telegram</bdi> : null}
-                  </span>
+                  <Badges id={assistant.id} kind={assistant.kind} />
                 </span>
               </button>
             </li>
@@ -235,6 +229,19 @@ function Directory() {
         </span>
       </button>
     </section>
+  )
+}
+
+function Badges({ id, kind }: { id: string; kind: string }) {
+  return (
+    <span className="badges">
+      {channelsFor(id, kind).map((channel) => (
+        <span key={channel.label}>
+          <Icon name={channel.icon} size={12} />
+          <bdi>{channel.label}</bdi>
+        </span>
+      ))}
+    </span>
   )
 }
 
