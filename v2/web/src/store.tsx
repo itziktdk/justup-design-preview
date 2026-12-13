@@ -34,6 +34,7 @@ export type Action =
   | { type: 'thread-message'; threadId: string; message: ThreadMsg }
   | { type: 'read-thread'; id: string }
   | { type: 'lead'; id: string; status: State['leads'][number]['status'] }
+  | { type: 'born-seen' }
 
 function reduce(state: State, action: Action): State {
   switch (action.type) {
@@ -62,6 +63,7 @@ function reduce(state: State, action: Action): State {
       return {
         ...state,
         stage: 'ready',
+        born: true,
         assistants,
         activeId: state.activeId ?? assistants[0].id,
         usage: state.usage[assistants[0].id] ? state.usage : { ...state.usage, [assistants[0].id]: { used: 0, cap: 300000 } },
@@ -137,6 +139,8 @@ function reduce(state: State, action: Action): State {
       return { ...state, threads: state.threads.map((thread) => (thread.id === action.id ? { ...thread, unread: 0 } : thread)) }
     case 'lead':
       return { ...state, leads: state.leads.map((lead) => (lead.id === action.id ? { ...lead, status: action.status } : lead)) }
+    case 'born-seen':
+      return { ...state, born: false }
     default:
       return state
   }
@@ -148,7 +152,7 @@ function readSaved(): State | null {
     if (!raw) return null
     const parsed = JSON.parse(raw) as State
     if (parsed.version !== 1 || !parsed.stage) return null
-    return parsed
+    return { ...parsed, born: false }
   } catch {
     return null
   }
@@ -167,6 +171,7 @@ function initial(): State {
 function persistable(state: State): State {
   return {
     ...state,
+    born: false,
     messages: state.messages.map((message) => {
       if (message.attachment?.url && message.attachment.url.length > 80_000) {
         return { ...message, attachment: { name: message.attachment.name, kind: 'file' } }

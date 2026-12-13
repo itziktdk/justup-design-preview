@@ -13,31 +13,93 @@ export function Avatar({
   status = 'active',
   size = 40,
   label,
+  live = false,
 }: {
   palette: PaletteId
   status?: Status
   size?: number
   label: string
+  live?: boolean
 }) {
   const colors = paletteOf(palette)
   const sleeping = status === 'sleeping'
   return (
     <span
-      className={cx('avatar', sleeping && 'is-asleep')}
-      style={{ width: size, height: size, background: `linear-gradient(145deg, ${colors.a}, ${colors.b})` }}
-      role="img"
-      aria-label={label}
+      className={cx('avatar', `face-${palette}`, sleeping && 'is-asleep', live && 'live')}
+      style={{ width: size, height: size, background: `linear-gradient(145deg, ${colors.a}, ${colors.b})`, ['--glow' as string]: colors.a }}
+      role={label ? 'img' : undefined}
+      aria-label={label || undefined}
+      aria-hidden={label ? undefined : true}
     >
       <svg viewBox="0 0 40 40" aria-hidden="true">
-        {sleeping ? (
-          <path d="M13 18h6M21 18h6" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
-        ) : (
-          <path d="M12 17c1.2 2 2.6 3 4 3s2.8-1 4-3M22 17c1.2 2 2.6 3 4 3s2.8-1 4-3" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
-        )}
-        <path d="M16 25c1.6 1.4 6.4 1.4 8 0" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+        <FaceMark palette={palette} sleeping={sleeping} />
       </svg>
-      <i className={cx('presence', sleeping ? 'asleep' : 'awake')} />
+      {sleeping ? <span className="zzz">z</span> : <i className="presence awake" />}
     </span>
+  )
+}
+
+function FaceMark({ palette, sleeping }: { palette: PaletteId; sleeping: boolean }) {
+  if (sleeping) {
+    return (
+      <g fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round">
+        <path d="M12 18h6M22 18h6" />
+        <path d="M16 25c1.4 1 6.6 1 8 0" opacity="0.85" />
+      </g>
+    )
+  }
+  if (palette === 'violet') {
+    return (
+      <g fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round">
+        <path d="M13 16.2 15.4 18.2 13 20.2M27 16.2 24.6 18.2 27 20.2" />
+        <path d="M16 26c1.6 1.5 6.4 1.5 8 0" />
+        <path d="m20 8 1.1 2.4" />
+      </g>
+    )
+  }
+  if (palette === 'teal') {
+    return (
+      <g stroke="#fff" strokeWidth="1.7" strokeLinecap="round" fill="none">
+        <circle cx="15" cy="17" r="1.35" fill="#fff" stroke="none" />
+        <circle cx="25" cy="17" r="1.35" fill="#fff" stroke="none" />
+        <path d="M15.5 25.5h9" />
+      </g>
+    )
+  }
+  if (palette === 'amber') {
+    return (
+      <g>
+        <circle cx="11.5" cy="21" r="2.1" fill="#fff" opacity="0.4" />
+        <circle cx="28.5" cy="21" r="2.1" fill="#fff" opacity="0.4" />
+        <path d="M13 16c1.1 2.1 2.4 3 3.6 3s2.5-1 3.6-3M23 16c1.1 2.1 2.4 3 3.6 3" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M15 26.2c2 1.7 8 1.7 10 0" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" />
+      </g>
+    )
+  }
+  if (palette === 'rose') {
+    return (
+      <g fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round">
+        <circle cx="15" cy="17.2" r="2.5" />
+        <circle cx="25" cy="17.2" r="2.5" />
+        <path d="M17.5 17.2h5" />
+        <path d="M16 26c1.5 1.2 6.5 1.2 8 0" />
+      </g>
+    )
+  }
+  if (palette === 'ink') {
+    return (
+      <g fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round">
+        <path d="M11 16.5h8M21 16.5h8" />
+        <path d="M14 25.5h12" />
+        <path d="M20 8.5v3.2" />
+      </g>
+    )
+  }
+  return (
+    <g fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round">
+      <path d="M12 17c1.2 2 2.6 3 4 3s2.8-1 4-3M22 17c1.2 2 2.6 3 4 3s2.8-1 4-3" />
+      <path d="M16 25c1.6 1.4 6.4 1.4 8 0" />
+    </g>
   )
 }
 

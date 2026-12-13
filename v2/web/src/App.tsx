@@ -4,6 +4,7 @@ import { Shell } from './shell'
 import { go, useRoute } from './route'
 import { useStore } from './store'
 import { ConfirmDialog, Toasts } from './ui'
+import { CommandPalette } from './command'
 
 const TITLES: Record<string, string> = {
   welcome: 'פתיחה',
@@ -69,6 +70,7 @@ export function App() {
       {bare ? <Onboarding route={route} /> : <Shell route={route} />}
       <Toasts />
       <ConfirmDialog />
+      <CommandPalette />
     </div>
   )
 }

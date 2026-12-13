@@ -22,7 +22,11 @@ export function Chat() {
   const [renaming, setRenaming] = useState(false)
   const [nameDraft, setNameDraft] = useState('')
   const [announce, setAnnounce] = useState('')
+  const [listening, setListening] = useState(false)
+  const [veil, setVeil] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const seenAssistant = useRef<string | null>(null)
   const stick = useRef(true)
   const fileRef = useRef<HTMLInputElement>(null)
   const areaRef = useRef<HTMLTextAreaElement>(null)
@@ -38,6 +42,25 @@ export function Chat() {
     if (!el || !stick.current) return
     el.scrollTop = el.scrollHeight
   }, [messages.length, partial, thinking, assistant?.id])
+
+  useEffect(() => {
+    if (!assistant) return
+    if (seenAssistant.current === null) {
+      seenAssistant.current = assistant.id
+      return
+    }
+    if (seenAssistant.current === assistant.id) return
+    seenAssistant.current = assistant.id
+    setVeil(true)
+    const timer = window.setTimeout(() => setVeil(false), reduce ? 0 : 340)
+    return () => window.clearTimeout(timer)
+  }, [assistant?.id, reduce])
+
+  useEffect(() => {
+    if (!state.born) return
+    const timer = window.setTimeout(() => dispatch({ type: 'born-seen' }), 1800)
+    return () => window.clearTimeout(timer)
+  }, [state.born, dispatch])
 
   useEffect(() => {
     if (!assistant || messages.length || state.greeted[assistant.id]) return
@@ -58,14 +81,10 @@ export function Chat() {
     let index = 0
     while (index < text.length) {
       if (stopRef.current) return text.slice(0, index)
-      const space = text.indexOf(' ', index + 1)
-      const nl = text.indexOf('\n', index + 1)
-      const cuts = [space, nl].filter((value) => value >= 0)
-      let next = cuts.length ? Math.min(...cuts) + 1 : text.length
-      if (next - index > 28) next = index + 14
-      index = next
+      const step = text[index] === '\n' ? 1 : 2
+      index = Math.min(text.length, index + step)
       setPartial(text.slice(0, index))
-      await waits(16 + Math.random() * 26)
+      await waits(12)
     }
     return text
   }
@@ -226,6 +245,9 @@ export function Chat() {
           </div>
         </div>
         <div className="chat-tools">
+          <button type="button" className="icon-btn" aria-label="חיפוש" onClick={() => window.dispatchEvent(new Event('justup-palette'))}>
+            <Icon name="search" size={18} />
+          </button>
           <button
             type="button"
             className="icon-btn"
@@ -297,6 +319,22 @@ export function Chat() {
       <div
         className="transcript"
         ref={scroller}
+        onTouchStart={(event) => {
+          touch.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }
+        }}
+        onTouchEnd={(event) => {
+          if (!touch.current || !assistant) return
+          const dx = event.changedTouches[0].clientX - touch.current.x
+          const dy = event.changedTouches[0].clientY - touch.current.y
+          touch.current = null
+          if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.4) return
+          const list = state.assistants
+          const index = list.findIndex((item) => item.id === assistant.id)
+          const next = dx > 0 ? list[index - 1] : list[index + 1]
+          if (!next) return
+          dispatch({ type: 'active', id: next.id })
+          toast(next.name)
+        }}
         onScroll={(event) => {
           const el = event.currentTarget
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80
@@ -338,21 +376,27 @@ export function Chat() {
               </div>
             </article>
           ))}
+          {veil ? (
+            <div className="skeleton" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+          ) : null}
           {thinking ? (
             <div className="thinking" role="status">
-              <Avatar palette={assistant.palette} size={32} label="" />
-              <span>
-                {assistant.name} מקשיב
+              <Avatar palette={assistant.palette} size={32} label="" live />
+              <div className="shimmer" aria-label={`${assistant.name} חושב`}>
                 <i />
                 <i />
                 <i />
-              </span>
+              </div>
             </div>
           ) : null}
           {partial !== null ? (
-            <article className="msg assistant" aria-busy="true">
-              <Avatar palette={assistant.palette} size={32} label="" />
-              <div>
+            <article className="msg assistant streaming" aria-busy="true">
+              <Avatar palette={assistant.palette} size={32} label="" live />
+              <div className="stream-fade">
                 <Markdown text={partial} />
                 <span className="caret" />
               </div>
@@ -456,7 +500,26 @@ export function Chat() {
               }}
             />
             <button
-              className={cx('send', (draft.trim() || attachment || streaming) && 'ready')}
+              type="button"
+              className={cx('icon-btn voice', listening && 'on')}
+              aria-label="הקלטה לדוגמה"
+              aria-pressed={listening}
+              disabled={blocked || streaming}
+              onClick={() => {
+                if (listening) return
+                setListening(true)
+                toast('מקשיבים. זו הדגמה, בלי מיקרופון אמיתי.')
+                window.setTimeout(() => {
+                  setListening(false)
+                  setDraft('תעזרו לי לסדר את היום')
+                  areaRef.current?.focus()
+                }, 1100)
+              }}
+            >
+              <Icon name="mic" />
+            </button>
+            <button
+              className={cx('send', (draft.trim() || attachment || streaming) && 'ready', streaming && 'stop')}
               type="submit"
               aria-label={streaming ? 'עצירת התשובה' : 'שליחה'}
               disabled={!streaming && blocked}
@@ -479,6 +542,14 @@ export function Chat() {
       <p className="sr" role="status">
         {announce}
       </p>
+      {state.born && assistant ? (
+        <div className="birth" role="status">
+          <div className="birth-ring" aria-hidden="true" />
+          <Avatar palette={assistant.palette} size={92} label="" live />
+          <strong>{assistant.name} כאן</strong>
+          <span>אפשר לדבר</span>
+        </div>
+      ) : null}
     </section>
   )
 }

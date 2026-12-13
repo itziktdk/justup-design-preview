@@ -75,6 +75,7 @@ export type State = {
   version: 1
   stage: 'new' | 'provisioning' | 'ready'
   demo: boolean
+  born: boolean
   theme: Theme
   motion: Motion
   user: { firstName: string; email: string } | null

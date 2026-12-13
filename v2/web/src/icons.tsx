@@ -31,6 +31,7 @@ export type IconName =
   | 'clock'
   | 'building'
   | 'back'
+  | 'mic'
 
 export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
   return (
@@ -146,6 +147,13 @@ function paths(name: IconName): ReactNode {
       return <path d="M5 20V6.5A1.5 1.5 0 0 1 6.5 5h7A1.5 1.5 0 0 1 15 6.5V20M15 10h2.5A1.5 1.5 0 0 1 19 11.5V20M3.5 20h17M8 8.5h2M8 12h2M8 15.5h2" />
     case 'back':
       return <path d="m9 6 6 6-6 6" />
+    case 'mic':
+      return (
+        <>
+          <rect x="9" y="3.5" width="6" height="10" rx="3" />
+          <path d="M6.5 11a5.5 5.5 0 0 0 11 0M12 16.5V20" />
+        </>
+      )
     default:
       return null
   }

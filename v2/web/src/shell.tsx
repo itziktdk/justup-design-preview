@@ -35,10 +35,15 @@ export function Shell({ route }: { route: Route }) {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="side-top">
+<div className="side-top">
+        <div className="brand-row">
           <button type="button" className="brand-btn" onClick={() => go('/chat')} aria-label="JustUp, אל השיחה">
             <Wordmark height={26} />
           </button>
+          <button type="button" className="icon-btn" aria-label="חיפוש" onClick={() => window.dispatchEvent(new Event('justup-palette'))}>
+            <Icon name="search" size={18} />
+          </button>
+        </div>
           <div className="segment mode" role="tablist" aria-label="אזור">
             <button type="button" role="tab" aria-selected={!business} onClick={() => go('/chat')}>
               אישי
@@ -114,7 +119,7 @@ export function Shell({ route }: { route: Route }) {
           </button>
         </footer>
       </aside>
-      <div className="main">
+      <div className="main view-in" key={`${route.name}-${route.section}`}>
         {route.name === 'new' ? <CreateAssistant route={route} /> : null}
         {route.name === 'channels' ? <Channels /> : null}
         {route.name === 'business' ? <Business section={route.section} /> : null}
