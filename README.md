@@ -5,6 +5,7 @@ Two interactive, Hebrew RTL design directions for a managed personal-assistant o
 - [Compare](https://itziktdk.github.io/justup-design-preview/)
 - [Direction A](https://itziktdk.github.io/justup-design-preview/a/)
 - [Direction B](https://itziktdk.github.io/justup-design-preview/b/)
+- [Product prototype v2](https://itziktdk.github.io/justup-design-preview/v2/)
 
 **Static demonstration only.** No actual Azure provisioning, WhatsApp/Telegram pairing, model requests or payments. Use sample information only. Channel states and conversations are illustrative.
 
