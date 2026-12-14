@@ -77,7 +77,7 @@ export function CreateAssistant({ route }: { route: Route }) {
                   key={item.id}
                   type="button"
                   className={cx('swatch', palette === item.id && 'picked')}
-                  style={{ background: `linear-gradient(145deg, ${item.a}, ${item.b})` }}
+                  style={{ background: item.a }}
                   aria-label={item.label}
                   aria-pressed={palette === item.id}
                   onClick={() => setPalette(item.id)}

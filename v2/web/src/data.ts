@@ -14,12 +14,12 @@ import type {
 } from './types'
 
 export const PALETTES: { id: PaletteId; label: string; a: string; b: string }[] = [
-  { id: 'blue', label: 'כחול', a: '#2f6bff', b: '#9ec0ff' },
-  { id: 'violet', label: 'סגול', a: '#6a4bff', b: '#c9baff' },
-  { id: 'teal', label: 'ים', a: '#0c8f7d', b: '#8ee0d0' },
-  { id: 'amber', label: 'ענבר', a: '#c9841a', b: '#ffd7a1' },
-  { id: 'rose', label: 'ורד', a: '#d84b78', b: '#ffc4d6' },
-  { id: 'ink', label: 'דיו', a: '#243456', b: '#9aafd0' },
+  { id: 'ink', label: 'ירוק', a: '#00C96F', b: '#00C96F' },
+  { id: 'blue', label: 'כחול', a: '#2F80FF', b: '#2F80FF' },
+  { id: 'amber', label: 'כתום', a: '#FF8A1F', b: '#FF8A1F' },
+  { id: 'rose', label: 'ורוד', a: '#FF5C8A', b: '#FF5C8A' },
+  { id: 'violet', label: 'סגול', a: '#7A5CFF', b: '#7A5CFF' },
+  { id: 'teal', label: 'טורקיז', a: '#14C4B4', b: '#14C4B4' },
 ]
 
 export const TONES: { id: Tone; title: string; blurb: string }[] = [
