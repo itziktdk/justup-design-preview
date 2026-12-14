@@ -45,9 +45,8 @@ function Welcome() {
         <Wordmark height={32} />
         <div className="orb-stage" ref={hero} onPointerMove={onPointer} onPointerLeave={() => setTilt({ x: 0, y: 0 })}>
           <div className="hero-mark" style={{ transform: `translate(${tilt.x * 6}px, ${tilt.y * 4}px)` }}>
-            <Avatar palette="blue" size={148} label="" seed="justup-welcome" live dot={false} />
+            <Avatar palette="ink" size={148} label="" seed="justup-welcome" live dot={false} />
           </div>
-          <div className="orb-reflect" aria-hidden="true" />
         </div>
         <p className="eyebrow">אישי ועסק. מקום אחד.</p>
         <h1 className="display cinema-title">
@@ -171,7 +170,7 @@ function DeviceMock() {
       </div>
       <p className="device-user">{userText}</p>
       <div className="device-reply-row">
-        <Avatar palette="blue" size={28} label="" seed="justup-welcome" dot={false} />
+        <Avatar palette="ink" size={28} label="" seed="justup-welcome" dot={false} />
         <p className="device-reply">{replyText}</p>
       </div>
     </div>
@@ -258,7 +257,7 @@ function Provision() {
           <span className="ring r1" />
           <span className="ring r2" />
           <span className="ring r3" />
-          <Avatar palette="blue" size={112} label="העוזר החדש" seed="noam-new" live dot={false} />
+          <Avatar palette="ink" size={112} label="העוזר החדש" seed="noam-new" live dot={false} />
         </div>
         <p className="eyebrow">סביבה מנוהלת של <bdi>OpenClaw</bdi></p>
         <h1 className="display tight">מכינים מקום שקט.</h1>
