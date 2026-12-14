@@ -33,6 +33,10 @@ export function Chat() {
   const runLock = useRef(false)
   const stopRef = useRef(false)
   const greetedOnce = useRef<string | null>(null)
+  const assistCount = messages.filter((item) => item.role === 'assistant').length
+  const lastAssistantId = [...messages].reverse().find((item) => item.role === 'assistant')?.id
+  const prevAssist = useRef(assistCount)
+  const [arrived, setArrived] = useState(false)
 
   const reduce = document.documentElement.dataset.motion === 'reduce'
   const blocked = assistant ? capped(state, assistant.id) : false
@@ -55,6 +59,16 @@ export function Chat() {
     const timer = window.setTimeout(() => setVeil(false), reduce ? 0 : 340)
     return () => window.clearTimeout(timer)
   }, [assistant?.id, reduce])
+
+  useEffect(() => {
+    if (assistCount > prevAssist.current) {
+      setArrived(true)
+      const timer = window.setTimeout(() => setArrived(false), 640)
+      prevAssist.current = assistCount
+      return () => window.clearTimeout(timer)
+    }
+    prevAssist.current = assistCount
+  }, [assistCount])
 
   useEffect(() => {
     if (!state.born) return
@@ -213,7 +227,14 @@ export function Chat() {
       <h1 className="sr">שיחה עם {assistant.name}</h1>
       <header className="chat-head" style={{ ['--glow' as string]: paletteOf(assistant.palette).a }}>
         <div className="chat-id">
-          <Avatar palette={assistant.palette} status={assistant.status} label={assistant.name} seed={assistant.id} kind={assistant.kind} />
+          <Avatar
+            palette={assistant.palette}
+            status={assistant.status}
+            label={assistant.name}
+            seed={assistant.id}
+            kind={assistant.kind}
+            mood={thinking || streaming ? 'think' : arrived ? 'arrive' : 'idle'}
+          />
           <div>
             {renaming ? (
               <form
@@ -344,7 +365,17 @@ export function Chat() {
           {messages.length ? <p className="day">היום</p> : null}
           {messages.map((message) => (
             <article key={message.id} className={cx('msg', message.role)}>
-              {message.role === 'assistant' ? <Avatar palette={assistant.palette} status="active" size={32} label="" seed={assistant.id} kind={assistant.kind} /> : null}
+              {message.role === 'assistant' ? (
+                <Avatar
+                  palette={assistant.palette}
+                  status="active"
+                  size={32}
+                  label=""
+                  seed={assistant.id}
+                  kind={assistant.kind}
+                  mood={arrived && message.id === lastAssistantId ? 'arrive' : 'idle'}
+                />
+              ) : null}
               <div className={message.role === 'assistant' ? 'assist-body' : 'user-wrap'}>
                 {message.attachment?.kind === 'image' && message.attachment.url ? (
                   <img className="shot" src={message.attachment.url} alt={message.attachment.name} />
@@ -396,7 +427,7 @@ export function Chat() {
           ) : null}
           {thinking ? (
             <div className="thinking" role="status">
-              <Avatar palette={assistant.palette} size={32} label="" live seed={assistant.id} kind={assistant.kind} />
+              <Avatar palette={assistant.palette} size={32} label="" live seed={assistant.id} kind={assistant.kind} mood="think" />
               <div className="shimmer" aria-label={`${assistant.name} חושב`}>
                 <i />
                 <i />
@@ -406,7 +437,7 @@ export function Chat() {
           ) : null}
           {partial !== null ? (
             <article className="msg assistant streaming" aria-busy="true">
-              <Avatar palette={assistant.palette} size={32} label="" live seed={assistant.id} kind={assistant.kind} />
+              <Avatar palette={assistant.palette} size={32} label="" live seed={assistant.id} kind={assistant.kind} mood="think" />
               <div className="stream-fade">
                 <Markdown text={partial} />
                 <span className="caret" />
