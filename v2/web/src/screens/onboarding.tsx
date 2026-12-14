@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react'
 import { boot } from '../boot'
-import { Mascot, Wordmark } from '../brand'
+import { Wordmark } from '../brand'
 import { go, type Route } from '../route'
 import { useStore } from '../store'
 import { Icon } from '../icons'
+import { Avatar } from '../ui'
 
 const STAGES = ['מקום פרטי נפתח', 'OpenClaw עולה', 'העוזר מקבל קול', 'אפשר לדבר']
 
@@ -43,9 +44,8 @@ function Welcome() {
       <div className="cinema-hero">
         <Wordmark height={32} />
         <div className="orb-stage" ref={hero} onPointerMove={onPointer} onPointerLeave={() => setTilt({ x: 0, y: 0 })}>
-          <div className="orb-glow" style={{ transform: `translate(${tilt.x * 10}px, ${tilt.y * 8}px)` }} />
-          <div className="hero-mascot" style={{ transform: `translate(${tilt.x * 8}px, ${tilt.y * 6}px)` }}>
-            <Mascot className="mascot float" />
+          <div className="hero-mark" style={{ transform: `translate(${tilt.x * 6}px, ${tilt.y * 4}px)` }}>
+            <Avatar palette="blue" size={148} label="" seed="justup-welcome" live dot={false} />
           </div>
           <div className="orb-reflect" aria-hidden="true" />
         </div>
@@ -132,7 +132,7 @@ function DeviceMock() {
 
   useEffect(() => {
     let stop = false
-    const reduce = document.documentElement.dataset.motion === 'reduce'
+        const reduce = document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches
     async function run() {
       while (!stop) {
         setUserText('')
@@ -170,7 +170,10 @@ function DeviceMock() {
         <bdi>JustUp</bdi>
       </div>
       <p className="device-user">{userText}</p>
-      <p className="device-reply">{replyText}</p>
+      <div className="device-reply-row">
+        <Avatar palette="blue" size={28} label="" seed="justup-welcome" dot={false} />
+        <p className="device-reply">{replyText}</p>
+      </div>
     </div>
   )
 }
@@ -252,10 +255,10 @@ function Provision() {
     <section className="stage" id="main">
       <div className="stage-inner">
         <div className="orbit" aria-hidden="true">
-          <span className="ring r1"><i /></span>
-          <span className="ring r2"><i /></span>
-          <span className="ring r3"><i /></span>
-          <Mascot className="mascot float small" />
+          <span className="ring r1" />
+          <span className="ring r2" />
+          <span className="ring r3" />
+          <Avatar palette="blue" size={112} label="העוזר החדש" seed="noam-new" live dot={false} />
         </div>
         <p className="eyebrow">סביבה מנוהלת של <bdi>OpenClaw</bdi></p>
         <h1 className="display tight">מכינים מקום שקט.</h1>

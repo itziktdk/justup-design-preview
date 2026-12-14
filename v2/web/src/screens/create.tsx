@@ -129,7 +129,7 @@ export function CreateAssistant({ route }: { route: Route }) {
           <p>תצוגה חיה</p>
           <div className="preview-chat">
             <header>
-              <Avatar palette={palette} label={name || 'עוזר'} />
+              <Avatar palette={palette} label={name || 'עוזר'} seed={`${name}-${palette}`} kind={persona.kind} />
               <div>
                 <strong>{name.trim() || 'השם יופיע כאן'}</strong>
                 <span>{persona.subtitle}</span>

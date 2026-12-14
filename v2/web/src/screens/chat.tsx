@@ -213,7 +213,7 @@ export function Chat() {
       <h1 className="sr">שיחה עם {assistant.name}</h1>
       <header className="chat-head" style={{ ['--glow' as string]: paletteOf(assistant.palette).a }}>
         <div className="chat-id">
-          <Avatar palette={assistant.palette} status={assistant.status} label={assistant.name} />
+          <Avatar palette={assistant.palette} status={assistant.status} label={assistant.name} seed={assistant.id} kind={assistant.kind} />
           <div>
             {renaming ? (
               <form
@@ -344,7 +344,7 @@ export function Chat() {
           {messages.length ? <p className="day">היום</p> : null}
           {messages.map((message) => (
             <article key={message.id} className={cx('msg', message.role)}>
-              {message.role === 'assistant' ? <Avatar palette={assistant.palette} status="active" size={32} label="" /> : null}
+              {message.role === 'assistant' ? <Avatar palette={assistant.palette} status="active" size={32} label="" seed={assistant.id} kind={assistant.kind} /> : null}
               <div className={message.role === 'assistant' ? 'assist-body' : 'user-wrap'}>
                 {message.attachment?.kind === 'image' && message.attachment.url ? (
                   <img className="shot" src={message.attachment.url} alt={message.attachment.name} />
@@ -396,7 +396,7 @@ export function Chat() {
           ) : null}
           {thinking ? (
             <div className="thinking" role="status">
-              <Avatar palette={assistant.palette} size={32} label="" live />
+              <Avatar palette={assistant.palette} size={32} label="" live seed={assistant.id} kind={assistant.kind} />
               <div className="shimmer" aria-label={`${assistant.name} חושב`}>
                 <i />
                 <i />
@@ -406,7 +406,7 @@ export function Chat() {
           ) : null}
           {partial !== null ? (
             <article className="msg assistant streaming" aria-busy="true">
-              <Avatar palette={assistant.palette} size={32} label="" live />
+              <Avatar palette={assistant.palette} size={32} label="" live seed={assistant.id} kind={assistant.kind} />
               <div className="stream-fade">
                 <Markdown text={partial} />
                 <span className="caret" />
@@ -565,7 +565,7 @@ export function Chat() {
       {state.born && assistant ? (
         <div className="birth" role="status">
           <div className="birth-ring" aria-hidden="true" />
-          <Avatar palette={assistant.palette} size={92} label="" live />
+          <Avatar palette={assistant.palette} size={92} label="" live seed={assistant.id} kind={assistant.kind} />
           <strong>{assistant.name} כאן</strong>
           <span>אפשר לדבר</span>
         </div>

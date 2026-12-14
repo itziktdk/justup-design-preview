@@ -4,7 +4,7 @@ import { Icon } from '../icons'
 import { go, type BusinessSection } from '../route'
 import { useStore } from '../store'
 import type { LeadStatus } from '../types'
-import { cx } from '../ui'
+import { Avatar, cx } from '../ui'
 
 const SECTIONS: { id: BusinessSection; label: string; icon: 'inbox' | 'people' | 'chart' | 'book' | 'shield' }[] = [
   { id: 'inbox', label: 'שיחות', icon: 'inbox' },
@@ -43,12 +43,17 @@ export function BusinessNav({ section, onPick }: { section: BusinessSection; onP
 }
 
 export function Business({ section }: { section: BusinessSection }) {
+  const { state } = useStore()
+  const agent = state.assistants.find((item) => item.kind === 'business') ?? state.assistants[0]
   return (
     <section className="page biz" id="main">
       <header className="page-head">
-        <div>
-          <p className="eyebrow">סטודיו אור · סוכן ללקוחות</p>
-          <h1>{SECTIONS.find((item) => item.id === section)?.label}</h1>
+        <div className="biz-id">
+          {agent ? <Avatar palette={agent.palette} status={agent.status} label={agent.name} size={44} seed={agent.id} kind={agent.kind} /> : null}
+          <div>
+            <p className="eyebrow">סטודיו אור · סוכן ללקוחות</p>
+            <h1>{SECTIONS.find((item) => item.id === section)?.label}</h1>
+          </div>
         </div>
         <button type="button" className="btn ghost" onClick={() => go('/new?kind=business')}>
           <Icon name="plus" size={16} />
@@ -87,6 +92,7 @@ function Inbox() {
   const [draft, setDraft] = useState('')
   const threads = state.threads.filter((thread) => `${thread.name} ${thread.company} ${thread.preview}`.includes(query.trim()))
   const open = state.threads.find((thread) => thread.id === openId) ?? null
+  const agent = state.assistants.find((item) => item.kind === 'business') ?? state.assistants[0]
 
   useEffect(() => {
     if (openId) dispatch({ type: 'read-thread', id: openId })
@@ -142,7 +148,12 @@ function Inbox() {
             <div className="bubble-col">
               {open.messages.map((message) => (
                 <p key={message.id} className={cx('biz-bubble', message.role)}>
-                  <small>{message.role === 'customer' ? open.name : 'הסוכן'}</small>
+                  <small>
+                    {message.role === 'agent' && agent ? (
+                      <Avatar palette={agent.palette} status={agent.status} size={18} label="" seed={agent.id} kind="business" dot={false} />
+                    ) : null}
+                    {message.role === 'customer' ? open.name : 'הסוכן'}
+                  </small>
                   {message.text}
                 </p>
               ))}

@@ -63,7 +63,7 @@ export function Shell({ route }: { route: Route }) {
                         go('/chat')
                       }}
                     >
-                      <Avatar palette={assistant.palette} status={assistant.status} label="" size={40} />
+                      <Avatar palette={assistant.palette} status={assistant.status} label="" size={40} seed={assistant.id} kind={assistant.kind} />
                       <span>
                         <strong>
                           {assistant.name}
@@ -172,6 +172,7 @@ function previewOf(text: string) {
 function Directory() {
   const { state, dispatch } = useStore()
   const featured = state.assistants.find((assistant) => assistant.id === state.activeId) ?? state.assistants[0]
+  const others = state.assistants.filter((assistant) => assistant.id !== featured?.id)
   const open = (id: string) => {
     dispatch({ type: 'active', id })
     go('/chat')
@@ -183,8 +184,7 @@ function Directory() {
       </header>
       {featured ? (
         <button type="button" className={featured.status === 'sleeping' ? 'featured dim' : 'featured'} onClick={() => open(featured.id)}>
-          <span className={`aura face-${featured.palette}`} aria-hidden="true" />
-          <Avatar palette={featured.palette} status={featured.status} label="" size={84} />
+          <Avatar palette={featured.palette} status={featured.status} label="" size={84} seed={featured.id} kind={featured.kind} />
           <span>
             <strong>
               {featured.name}
@@ -196,14 +196,13 @@ function Directory() {
         </button>
       ) : null}
       <ul className="rich-list">
-        {state.assistants.map((assistant) => {
+        {others.map((assistant) => {
           const last = [...state.messages].reverse().find((message) => message.assistantId === assistant.id)
           return (
             <li key={assistant.id}>
               <button type="button" className={assistant.status === 'sleeping' ? 'rich-card dim' : 'rich-card'} onClick={() => open(assistant.id)}>
                 <span className="avatar-slot">
-                  <span className={`aura face-${assistant.palette}`} aria-hidden="true" />
-                  <Avatar palette={assistant.palette} status={assistant.status} label="" size={52} />
+                  <Avatar palette={assistant.palette} status={assistant.status} label="" size={52} seed={assistant.id} kind={assistant.kind} />
                 </span>
                 <span className="rich-copy">
                   <strong>
