@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useId, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { Icon } from './icons'
 import { useStore } from './store'
 import type { PaletteId, Status } from './types'
@@ -127,6 +127,87 @@ function silhouette(rand: () => number, kind: 'personal' | 'business', token: st
   return polar(40, (angle) => 24 + bumps.reduce((sum, bump, index) => sum + bump * Math.cos((index + 2) * angle), 0), rand())
 }
 
+type Mood = 'idle' | 'think' | 'arrive'
+type Matrix = [number, number, number, number, number, number]
+
+const jobs = new Set<(now: number) => void>()
+let pumpId = 0
+
+function pump(now: number) {
+  jobs.forEach((job) => job(now))
+  pumpId = jobs.size ? requestAnimationFrame(pump) : 0
+}
+
+function watch(job: (now: number) => void) {
+  jobs.add(job)
+  if (!pumpId) pumpId = requestAnimationFrame(pump)
+  return () => {
+    jobs.delete(job)
+    if (!jobs.size && pumpId) {
+      cancelAnimationFrame(pumpId)
+      pumpId = 0
+    }
+  }
+}
+
+function multiply(left: Matrix, right: Matrix): Matrix {
+  const [a1, b1, c1, d1, e1, f1] = left
+  const [a2, b2, c2, d2, e2, f2] = right
+  return [
+    a1 * a2 + c1 * b2,
+    b1 * a2 + d1 * b2,
+    a1 * c2 + c1 * d2,
+    b1 * c2 + d1 * d2,
+    a1 * e2 + c1 * f2 + e1,
+    b1 * e2 + d1 * f2 + f1,
+  ]
+}
+
+function translated(x: number, y: number): Matrix {
+  return [1, 0, 0, 1, x, y]
+}
+
+function scaled(sx: number, sy: number): Matrix {
+  return [sx, 0, 0, sy, 0, 0]
+}
+
+function rotated(degrees: number): Matrix {
+  const radians = (degrees * Math.PI) / 180
+  const cosine = Math.cos(radians)
+  const sine = Math.sin(radians)
+  return [cosine, sine, -sine, cosine, 0, 0]
+}
+
+function around(ox: number, oy: number, local: Matrix, hopX = 0, hopY = 0): Matrix {
+  let matrix = translated(-ox, -oy)
+  matrix = multiply(local, matrix)
+  matrix = multiply(translated(ox, oy), matrix)
+  return multiply(translated(hopX, hopY), matrix)
+}
+
+function paint(node: SVGGElement | null, matrix: Matrix) {
+  if (!node) return
+  node.setAttribute('transform', `matrix(${matrix.map((value) => value.toFixed(3)).join(' ')})`)
+}
+
+function smooth(value: number) {
+  const t = Math.min(1, Math.max(0, value))
+  return t * t * (3 - 2 * t)
+}
+
+function motionOff() {
+  return document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+const GAZE = [
+  [0, 0],
+  [-2.6, 0.2],
+  [2.7, -0.3],
+  [0.4, -2.5],
+  [-1.8, -1.7],
+  [2.1, 0.5],
+]
+
 export function Avatar({
   palette,
   status = 'active',
@@ -136,6 +217,7 @@ export function Avatar({
   seed,
   kind = 'personal',
   dot = true,
+  mood = 'idle',
 }: {
   palette: PaletteId
   status?: Status
@@ -145,35 +227,240 @@ export function Avatar({
   seed?: string
   kind?: 'personal' | 'business'
   dot?: boolean
+  mood?: Mood
 }) {
   const token = seed || `${palette}-${label}`
+  const instance = useId()
   const rand = mulberry(hashSeed(`${token}:${kind}`))
   const base = token === 'justup-welcome' || token === 'noam-new' ? FLAT.ink : hashSeed(`${token}:sun`) % 7 === 0 ? YELLOW : (FLAT[palette] ?? FLAT.ink)
   const sleeping = status === 'sleeping'
   const awake = !sleeping && (live || status === 'active')
   const fill = sleeping ? mute(base) : base
+  const rootRef = useRef<HTMLSpanElement>(null)
+  const bodyRef = useRef<SVGGElement>(null)
+  const eyesRef = useRef<SVGGElement>(null)
+  const moodRef = useRef(mood)
+  const hoverRef = useRef(false)
+  moodRef.current = sleeping ? 'idle' : mood
+
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    const body = bodyRef.current
+    const eyes = eyesRef.current
+    if (!root || !body || !eyes) return
+    const life = mulberry(hashSeed(`${token}:${instance}:life`))
+    const side = life() < 0.5 ? -1 : 1
+    const breathPeriod = 3.2 + life() * 1.6
+    const breathPhase = life() * Math.PI * 2
+    const sleepPeriod = 6.4 + life() * 1.8
+    let blinkAt = performance.now() + life() * 3200
+    let blinkStart = 0
+    let blinking = false
+    let doubleLeft = false
+    let gaze = { x: 0, y: 0 }
+    let gazeFrom = { x: 0, y: 0 }
+    let gazeTo = { x: 0, y: 0 }
+    let gazeStart = 0
+    let gazeDur = 1
+    let nextGaze = performance.now() + 600 + life() * 1800
+    let seen = 'idle'
+    let arriveAt = 0
+    const rest = () => {
+      paint(body, around(32, 54, scaled(1, 1)))
+      paint(eyes, around(32, 26, rotated(sleeping ? 0 : -22)))
+    }
+    const frame = (now: number) => {
+      if (motionOff()) {
+        rest()
+        return
+      }
+      const current = sleeping ? 'idle' : moodRef.current
+      if (current === 'arrive' && seen !== 'arrive') arriveAt = now
+      if (seen === 'think' && current !== 'think') {
+        gazeFrom = { ...gaze }
+        gazeTo = { x: 0, y: 0 }
+        gazeStart = now
+        gazeDur = 280
+        nextGaze = now + 1100
+      }
+      seen = current
+      const hover = hoverRef.current && current === 'idle'
+      let blinkScale = 1
+      if (!sleeping && current !== 'arrive') {
+        if (!blinking && now >= blinkAt) {
+          blinking = true
+          blinkStart = now
+        }
+        if (blinking) {
+          const progress = (now - blinkStart) / 120
+          if (progress >= 1) {
+            blinking = false
+            blinkScale = 1
+            if (doubleLeft) {
+              doubleLeft = false
+              blinkAt = now + 70
+            } else if (life() < 0.22) {
+              doubleLeft = true
+              blinkAt = now + 90
+            } else {
+              blinkAt = now + 2500 + life() * 3500
+            }
+          } else {
+            const trip = progress < 0.5 ? progress * 2 : (1 - progress) * 2
+            blinkScale = 1 - 0.92 * Math.sin((trip * Math.PI) / 2)
+          }
+        }
+      }
+      if (current === 'think') {
+        gaze.x += (side * 3.3 - gaze.x) * 0.14
+        gaze.y += (-3.5 - gaze.y) * 0.14
+      } else if (now < gazeStart + gazeDur) {
+        const step = smooth((now - gazeStart) / gazeDur)
+        gaze.x = gazeFrom.x + (gazeTo.x - gazeFrom.x) * step
+        gaze.y = gazeFrom.y + (gazeTo.y - gazeFrom.y) * step
+      } else if (!sleeping && current === 'idle' && now >= nextGaze) {
+        gazeFrom = { ...gaze }
+        const spot = life() < 0.42 ? [0, 0] : GAZE[Math.floor(life() * GAZE.length)]
+        gazeTo = { x: spot[0], y: spot[1] }
+        gazeStart = now
+        gazeDur = 260 + life() * 80
+        nextGaze = now + gazeDur + 520 + life() * 1500
+      }
+      const seconds = now / 1000
+      let sx = 1
+      let sy = 1
+      let rot = 0
+      let hop = 0
+      if (sleeping) {
+        const wave = Math.sin(seconds * ((Math.PI * 2) / sleepPeriod) + breathPhase)
+        sx = 1 + wave * 0.008
+        sy = 1 - wave * 0.01
+      } else if (current === 'arrive') {
+        const progress = Math.min(1, (now - arriveAt) / 600)
+        if (progress < 0.42) {
+          const step = smooth(progress / 0.42)
+          hop = -7.5 * Math.sin(step * Math.PI)
+          sx = 1 - 0.04 * step
+          sy = 1 + 0.05 * step
+        } else if (progress < 0.64) {
+          hop = 0.8
+          sx = 1.07
+          sy = 0.93
+        } else {
+          const step = smooth((progress - 0.64) / 0.36)
+          hop = 0.8 * (1 - step)
+          sx = 1.07 + (1 - 1.07) * step
+          sy = 0.93 + (1 - 0.93) * step
+        }
+      } else if (current === 'think') {
+        const bob = Math.sin(seconds * 7.2 + breathPhase) * 1.3
+        hop = bob
+        rot = side * -6 + Math.sin(seconds * 3.4) * 1.2
+        sx = 1.012
+        sy = 0.988
+      } else {
+        const wave = Math.sin(seconds * ((Math.PI * 2) / breathPeriod) + breathPhase)
+        sx = 1 + wave * 0.012
+        sy = 1 - wave * 0.016
+        rot = Math.sin(seconds * ((Math.PI * 2) / (breathPeriod * 1.35)) + breathPhase) * 1.15
+        if (hover) {
+          sx *= 1.06
+          sy *= 0.92
+        }
+      }
+      const eyeScale = hover && current === 'idle' && !blinking ? 1.42 : blinkScale
+      const lookX = sleeping || current === 'arrive' ? 0 : gaze.x
+      const lookY = sleeping || current === 'arrive' ? 0 : gaze.y
+      paint(body, around(32, 54, multiply(rotated(rot), scaled(sx, sy)), 0, hop))
+      paint(
+        eyes,
+        around(32, 26, multiply(scaled(1, eyeScale), rotated(sleeping || current === 'arrive' ? 0 : -22)), lookX, lookY),
+      )
+    }
+    let stopJob = () => {}
+    let shown = false
+    const sync = () => {
+      stopJob()
+      stopJob = () => {}
+      if (motionOff()) {
+        rest()
+        return
+      }
+      if (shown) stopJob = watch(frame)
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        shown = Boolean(entry?.isIntersecting)
+        sync()
+      },
+      { rootMargin: '48px' },
+    )
+    observer.observe(root)
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    media.addEventListener('change', sync)
+    const motionNode = document.documentElement
+    const motionWatch = new MutationObserver(sync)
+    motionWatch.observe(motionNode, { attributes: true, attributeFilter: ['data-motion'] })
+    return () => {
+      observer.disconnect()
+      media.removeEventListener('change', sync)
+      motionWatch.disconnect()
+      stopJob()
+    }
+  }, [instance, sleeping, token])
+
   return (
     <span
-      className={cx('avatar', sleeping && 'is-asleep', awake && 'is-awake')}
+      ref={rootRef}
+      className={cx('avatar', sleeping && 'is-asleep', awake && 'is-awake', mood === 'think' && 'is-thinking')}
       style={{ width: size, height: size }}
       role={label ? 'img' : undefined}
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
+      onPointerEnter={() => {
+        hoverRef.current = true
+      }}
+      onPointerLeave={() => {
+        window.setTimeout(() => {
+          hoverRef.current = false
+        }, 140)
+      }}
+      onPointerDown={() => {
+        hoverRef.current = true
+      }}
+      onPointerUp={() => {
+        window.setTimeout(() => {
+          hoverRef.current = false
+        }, 160)
+      }}
+      onPointerCancel={() => {
+        hoverRef.current = false
+      }}
     >
       <svg viewBox="0 0 64 64" aria-hidden="true">
-        <path d={silhouette(rand, kind, token)} fill={fill} />
-        {sleeping ? (
-          <g>
-            <rect x="19" y="27.4" width="9" height="2.1" rx="1.05" fill="#fff" />
-            <rect x="36" y="27.4" width="9" height="2.1" rx="1.05" fill="#fff" />
+        <g ref={bodyRef}>
+          <path d={silhouette(rand, kind, token)} fill={fill} />
+          <g ref={eyesRef}>
+            {sleeping ? (
+              <>
+                <rect x="19" y="27.4" width="9" height="2.1" rx="1.05" fill="#fff" />
+                <rect x="36" y="27.4" width="9" height="2.1" rx="1.05" fill="#fff" />
+              </>
+            ) : mood === 'arrive' ? (
+              <>
+                <path d="M18 28.2 Q23.5 22.4 29 28.2" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" />
+                <path d="M35 28.2 Q40.5 22.4 46 28.2" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" />
+              </>
+            ) : (
+              <>
+                <rect x="18" y="23.6" width="11" height="5.2" rx="2.6" fill="#fff" />
+                <rect x="35" y="23.6" width="11" height="5.2" rx="2.6" fill="#fff" />
+              </>
+            )}
           </g>
-        ) : (
-          <g className="eyes">
-            <rect x="18" y="23.6" width="11" height="5.2" rx="2.6" fill="#fff" />
-            <rect x="35" y="23.6" width="11" height="5.2" rx="2.6" fill="#fff" />
-          </g>
-        )}
+        </g>
       </svg>
+      {sleeping ? <span className="zzz">zz</span> : null}
       {dot ? <i className={sleeping ? 'presence asleep' : 'presence'} /> : null}
     </span>
   )
