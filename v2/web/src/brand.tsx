@@ -1,5 +1,4 @@
 import wordmark from '../../../assets/logo-wordmark.png'
-import mascot from './mascot-clean.png'
 
 export function Wordmark({ height = 28 }: { height?: number }) {
   return (
@@ -11,8 +10,4 @@ export function Wordmark({ height = 28 }: { height?: number }) {
       </span>
     </span>
   )
-}
-
-export function Mascot({ className = 'mascot' }: { className?: string }) {
-  return <img className={className} src={mascot} width={410} height={421} alt="" />
 }
